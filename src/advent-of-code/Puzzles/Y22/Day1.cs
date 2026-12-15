@@ -1,34 +1,35 @@
-namespace AdventOfCode.Puzzles.Y22;
+using Beusink.AdventOfCode.Components;
 
-internal class Day1 : PuzzleBase
+namespace Beusink.AdventOfCode.Puzzles.Y22;
+
+internal sealed class Day1 : IPuzzle
 {
-    public Day1() : base(2022, 1) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 1, "Calorie Counting");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var elfFoodBags = GetElfFoodBags();
+        var elfFoodBags = GetElfFoodBags(input);
         var totalCalorieBags = CalculateTotalCalorieBags(elfFoodBags).Max();
-        return totalCalorieBags.ToString();
+        return Task.FromResult(totalCalorieBags.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var elfFoodBags = GetElfFoodBags();
+        var elfFoodBags = GetElfFoodBags(input);
         var totalCaloriesTop3Elfs = CalculateTotalCalorieBags(elfFoodBags)
             .OrderByDescending(x => x)
             .Take(3)
             .Sum();
-        return totalCaloriesTop3Elfs.ToString();
+        return Task.FromResult(totalCaloriesTop3Elfs.ToString());
     }
 
-    private List<List<int>> GetElfFoodBags()
+    private List<List<int>> GetElfFoodBags(ReadOnlySpan<string> input)
     {
         var bags = new List<List<int>>();
         bool newElf = true;
         List<int> currentElf = new();
-        foreach(var line in Input ?? Enumerable.Empty<string>())
+        foreach(var line in input)
         {
             if (newElf)
             {

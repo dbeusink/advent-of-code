@@ -1,50 +1,39 @@
-﻿using AdventOfCode;
+﻿using Beusink.AdventOfCode;
+using Beusink.AdventOfCode.Components;
 
-Console.WriteLine("\u001b[1;92m-- Advent of Code --\u001b[0m");
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
-var commands = GetCommands();
-GlobalSettings.LoadFromCommands(commands);
+using Serilog;
+
+Log.Logger = new LoggerConfiguration()
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .CreateLogger();
 
 try
 {
-    var solver = new PuzzleSolver();
-    if (commands.TryGetValue('d', out string? dayText)
-        && commands.TryGetValue('y', out string? yearText)
-        && int.TryParse(dayText, out int day)
-        && int.TryParse(yearText, out int year))
-    {
-        solver.SolvePuzzle(year, day);
-    }
-    else
-    {
-        solver.SolveAllPuzzles();
-    }
-}
-catch(Exception ex)
-{
-    Console.WriteLine($"\u001b[1;91mUnhandled exception not caught by {nameof(PuzzleSolver)}: {ex.Message}\u001b[0m");
-    throw; // Debug
-}
+    Log.Information("Starting Advent of Code host");
 
-Dictionary<char, string> GetCommands()
-{
-    var commands = new Dictionary<char, string>();
-    for(int i=0; i<args.Length; i++)
-    {
-        switch(args[i])
-        {
-            case "-d":
-            {
-                commands.Add('d', args[i++ + 1]);
-                break;
-            }
-            case "-v":
-            {
-                commands.Add('v', string.Empty);
-                break;
-            }
-        }
-    }
+    HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
-    return commands;
+    builder.Services
+        .Configure<ApplicationSettings>(builder.Configuration.GetSection("Application"))
+        .AddSerilog()
+        .AddPuzzles()
+        ;
+
+    IHost app = builder.Build();
+    await app.RunAsync();
+
+    return 0;
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Host terminated unexpectedly");
+    return 1;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
 }

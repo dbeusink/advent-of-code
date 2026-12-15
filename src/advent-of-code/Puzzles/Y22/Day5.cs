@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-namespace AdventOfCode.Puzzles.Y22;
+namespace Beusink.AdventOfCode.Puzzles.Y22;
 
 internal class Day5 : PuzzleBase
 {

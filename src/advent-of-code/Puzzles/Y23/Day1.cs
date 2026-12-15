@@ -1,4 +1,4 @@
-namespace AdventOfCode.Puzzles.Y23;
+namespace Beusink.AdventOfCode.Puzzles.Y23;
 
 internal class Day1 : PuzzleBase
 {

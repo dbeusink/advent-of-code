@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace AdventOfCode.Puzzles.Y22;
+namespace Beusink.AdventOfCode.Puzzles.Y22;
 
 // This was by far the hardest one so far. Part 1 was very easy because I immediately took the JsonNode parsing approach.
 // Part 2 on the on the other side... yeez, it took me way to long to figure that one out due to a little bug in the code :(
