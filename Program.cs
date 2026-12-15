@@ -1,6 +1,6 @@
-﻿using AdventOfCode2023;
+﻿using AdventOfCode;
 
-Console.WriteLine("\u001b[1;92m-- Advent of code 2023 --\u001b[0m");
+Console.WriteLine("\u001b[1;92m-- Advent of Code --\u001b[0m");
 
 var commands = GetCommands();
 GlobalSettings.LoadFromCommands(commands);
@@ -8,16 +8,12 @@ GlobalSettings.LoadFromCommands(commands);
 try
 {
     var solver = new PuzzleSolver();
-    if (commands.TryGetValue('d', out var day))
+    if (commands.TryGetValue('d', out string? dayText)
+        && commands.TryGetValue('y', out string? yearText)
+        && int.TryParse(dayText, out int day)
+        && int.TryParse(yearText, out int year))
     {
-        if (day.All(char.IsNumber))
-        {
-            solver.SolvePuzzle($"Day{day}");
-        }
-        else
-        {
-            Console.WriteLine($"\u001b[1;91m{day} is not a valid day input. Please try again with a valid day number.\u001b[0m");
-        }
+        solver.SolvePuzzle(year, day);
     }
     else
     {
