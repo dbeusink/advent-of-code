@@ -1,47 +1,46 @@
+using Beusink.AdventOfCode.Components;
+
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day11 : PuzzleBase
+internal sealed class Day11 : IPuzzle
 {
-    public Day11() : base(2022, 11) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 11, "Monkey in the Middle");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var gang = GetMonkeyGang();
+        var gang = GetMonkeyGang(input);
         gang.Run(20, x => x / 3);
 
-        return gang.CalculateMonkeyBusinessLevel().ToString();
+        return Task.FromResult(gang.CalculateMonkeyBusinessLevel().ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var gang = GetMonkeyGang();
+        var gang = GetMonkeyGang(input);
         var mod = gang.Monkeys.Values.Aggregate(1, (divisor, monkey) => divisor * monkey.TestDivisor);
         gang.Run(10000, x => x % mod);
 
-        return gang.CalculateMonkeyBusinessLevel().ToString();
+        return Task.FromResult(gang.CalculateMonkeyBusinessLevel().ToString());
     }
 
-    private MonkeyGang GetMonkeyGang()
+    private MonkeyGang GetMonkeyGang(ReadOnlySpan<string> input)
     {
         var gang = new MonkeyGang();
         var sb = new StringBuilder();
 
-        for (int i = 0; i < Input!.Length; i++)
+        for (int i = 0; i < input.Length; i++)
         {
-            var line = Input![i];
+            var line = input[i];
             if (string.IsNullOrEmpty(line))
             {
                 gang.AddMonkey(sb.ToString());
                 sb.Clear();
             }
-            else if (i == Input!.Length - 1)
+            else if (i == input.Length - 1)
             {
                 sb.AppendLine(line);
                 gang.AddMonkey(sb.ToString());

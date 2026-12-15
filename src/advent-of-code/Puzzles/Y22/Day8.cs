@@ -1,13 +1,15 @@
+using Beusink.AdventOfCode.Components;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day8 : PuzzleBase
+internal sealed class Day8 : IPuzzle
 {
-    public Day8() : base(2022, 8) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 8, "Treetop Tree House");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var grid = GetGrid();
+        var grid = GetGrid(input);
         var rows = grid.GetLength(0);
         var columns = grid.GetLength(1);
 
@@ -84,13 +86,12 @@ internal class Day8 : PuzzleBase
             }
         }
 
-        return visibleTrees.ToString();
+        return Task.FromResult(visibleTrees.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var grid = GetGrid();
+        var grid = GetGrid(input);
         var rows = grid.GetLength(0);
         var columns = grid.GetLength(1);
 
@@ -186,19 +187,19 @@ internal class Day8 : PuzzleBase
             }
         }
 
-        return highestScenicScore.ToString();
+        return Task.FromResult(highestScenicScore.ToString());
     }
 
-    private int[,] GetGrid()
+    private int[,] GetGrid(ReadOnlySpan<string> input)
     {
-        var rows = Input!.Length;
-        var columns = Input![0].Length;
+        var rows = input.Length;
+        var columns = input[0].Length;
         var grid = new int[rows, columns];
         for (int i = 0; i < rows; i++)
         {
             for (int j = 0; j < columns; j++)
             {
-                grid[i, j] = int.Parse(Input![i].AsSpan().Slice(j, 1));
+                grid[i, j] = int.Parse(input[i].AsSpan().Slice(j, 1));
             }
         }
 

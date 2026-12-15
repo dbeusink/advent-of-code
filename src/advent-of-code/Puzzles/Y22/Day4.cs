@@ -1,14 +1,17 @@
+using Beusink.AdventOfCode.Components;
+
 using System.Text.RegularExpressions;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day4 : PuzzleBase
+internal sealed class Day4 : IPuzzle
 {
-    public Day4() : base(2022, 4) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 4, "Camp Cleanup");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var result = Input!.Count(x =>
+        var result = input.Count(x =>
             {
                 var match = Regex.Match(x, @"(\d{1,})-(\d{1,}),(\d{1,})-(\d{1,})");
                 var elfA = new { Start = int.Parse(match.Groups[1].Value), End = int.Parse(match.Groups[2].Value) };
@@ -16,13 +19,12 @@ internal class Day4 : PuzzleBase
                 return (elfB.Start >= elfA.Start && elfB.End <= elfA.End) || (elfA.Start >= elfB.Start && elfA.End <= elfB.End);
             });
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var result = Input!.Count(x =>
+        var result = input.Count(x =>
             {
                 var match = Regex.Match(x, @"(\d{1,})-(\d{1,}),(\d{1,})-(\d{1,})");
                 int startA = int.Parse(match.Groups[1].Value);
@@ -35,6 +37,6 @@ internal class Day4 : PuzzleBase
                 return elfA.Intersect(elfB).Any();
             });
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 }

@@ -1,14 +1,16 @@
+using Beusink.AdventOfCode.Components;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day7 : PuzzleBase
+internal sealed class Day7 : IPuzzle
 {
-    public Day7() : base(2022, 7) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 7, "No Space Left On Device");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
         var root = new Directory(null, "/");
-        var interpreter = new TerminalInterpreter(root, Input!);
+        var interpreter = new TerminalInterpreter(root, input);
         interpreter.Execute();
 
         // Get all directories wit a size <= 100000
@@ -16,7 +18,7 @@ internal class Day7 : PuzzleBase
         AddDirectoriesBelowSize(root, 100000);
 
         var result = dirs.Sum(x => x.GetTotalSize());
-        return result.ToString();
+        return Task.FromResult(result.ToString());
 
         // Recursive :)
         void AddDirectoriesBelowSize(Directory directory, int maxSize)
@@ -32,11 +34,10 @@ internal class Day7 : PuzzleBase
         }
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
         var root = new Directory(null, "/");
-        var interpreter = new TerminalInterpreter(root, Input!);
+        var interpreter = new TerminalInterpreter(root, input);
         interpreter.Execute();
 
         // Calculate disk space required
@@ -51,7 +52,7 @@ internal class Day7 : PuzzleBase
             .First(x => x.GetTotalSize() >= diskSpaceRequired)
             .GetTotalSize();
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
 
         // Recursive :)
         void AddDirectories(Directory directory)

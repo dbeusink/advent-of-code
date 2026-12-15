@@ -1,24 +1,25 @@
+using Beusink.AdventOfCode.Components;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day6 : PuzzleBase
+internal sealed class Day6 : IPuzzle
 {
-    public Day6() : base(2022, 6) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 6, "Tuning Trouble");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        return GetFirstStartOfDistinctSequence(4).ToString();
+        return Task.FromResult(GetFirstStartOfDistinctSequence(input, 4).ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        return GetFirstStartOfDistinctSequence(14).ToString();
+        return Task.FromResult(GetFirstStartOfDistinctSequence(input, 14).ToString());
     }
 
-    private int GetFirstStartOfDistinctSequence(int sequenceSize)
+    private int GetFirstStartOfDistinctSequence(ReadOnlySpan<string> input, int sequenceSize)
     {
-        var message = Input![0];
+        var message = input[0];
         int currentPos = 0;
         while(currentPos < message.Length - sequenceSize)
         {

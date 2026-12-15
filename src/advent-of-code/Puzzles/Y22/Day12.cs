@@ -1,14 +1,17 @@
+using Beusink.AdventOfCode.Components;
+
+using Microsoft.Extensions.Options;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day12 : PuzzleBase
+internal sealed class Day12(IOptionsMonitor<ApplicationSettings> applicationSettingsMonitor) : IPuzzle
 {
-    public Day12() : base(2022, 12) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 12, "Hill Climbing Algorithm");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var matrix = GetMatrix();
+        var matrix = GetMatrix(input);
         var graph = GetGraph(matrix);
         var start = graph.AdjacencyList.Keys.Where(x => x.Elevation.Equals('S')).Single();
         var end = graph.AdjacencyList.Keys.Where(x => x.Elevation.Equals('E')).Single();
@@ -16,14 +19,12 @@ internal class Day12 : PuzzleBase
         graph.TryGetShortestPath(start, end, out var path, x => x.Visited = true);
         PrintMatrix(matrix);
 
-        return path.Skip(1).Count().ToString();
+        return Task.FromResult(path.Skip(1).Count().ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var matrix = GetMatrix();
+        var matrix = GetMatrix(input);
         var graph = GetGraph(matrix);
         var end = graph.AdjacencyList.Keys.Where(x => x.Elevation.Equals('E')).Single();
 
@@ -31,7 +32,7 @@ internal class Day12 : PuzzleBase
         shortestPath.ForEach(x => x.Visited = true);
         PrintMatrix(matrix);
 
-        return shortestPath.Skip(1).Count().ToString();
+        return Task.FromResult(shortestPath.Skip(1).Count().ToString());
 
         IEnumerable<List<Location>> GetShortestPaths()
         {
@@ -45,12 +46,12 @@ internal class Day12 : PuzzleBase
         }
     }
 
-    private Location[][] GetMatrix()
-        => Input!.Select((line, y) => line.Select((elevation, x) => new Location(x, y, elevation)).ToArray()).ToArray();
+    private Location[][] GetMatrix(string[] input)
+        => input.Select((line, y) => line.Select((elevation, x) => new Location(x, y, elevation)).ToArray()).ToArray();
 
     private void PrintMatrix(Location[][] matrix)
     {
-        if (!GlobalSettings.EnableVisualizations)
+        if (!applicationSettingsMonitor.CurrentValue.EnableVisualizations)
         {
             return;
         }

@@ -1,13 +1,15 @@
+using Beusink.AdventOfCode.Components;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day3 : PuzzleBase
+internal sealed class Day3 : IPuzzle
 {
-    public Day3() : base(2022, 3) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 3, "Rucksack Reorganization");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var result = Input!.Select(x =>
+        var result = input.Select(x =>
         {
             var a = x[..(x.Length / 2)].ToCharArray();
             var b = x[(x.Length / 2)..].ToCharArray();
@@ -15,13 +17,12 @@ internal class Day3 : PuzzleBase
         })
         .Sum(x => GetItemPriority(x));
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var result = Input!.Select((x, i) => new { Index = i, Value = x })
+        var result = input.Select((x, i) => new { Index = i, Value = x })
             .GroupBy(x => x.Index / 3)
             .Select(x =>
             {
@@ -30,7 +31,7 @@ internal class Day3 : PuzzleBase
             })
             .Sum(x => GetItemPriority(x));
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 
     public static int GetItemPriority(char item)

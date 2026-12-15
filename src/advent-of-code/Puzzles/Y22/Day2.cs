@@ -1,23 +1,24 @@
+using Beusink.AdventOfCode.Components;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day2 : PuzzleBase
+internal sealed class Day2 : IPuzzle
 {
-    public Day2() : base(2022, 2) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 2, "Rock Paper Scissors");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        return Input!.Select(x => GetRoundPart1(x))
+        return Task.FromResult(input.Select(x => GetRoundPart1(x))
             .Sum(x => x.CalculateScore())
-            .ToString();
+            .ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        return Input!.Select(x => GetRoundPart2(x))
+        return Task.FromResult(input.Select(x => GetRoundPart2(x))
             .Sum(x => x.CalculateScore())
-            .ToString();
+            .ToString());
     }
 
     private RockPaperScissorsRound GetRoundPart1(string input)

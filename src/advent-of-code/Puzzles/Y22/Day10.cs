@@ -1,28 +1,26 @@
+using Beusink.AdventOfCode.Components;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day10 : PuzzleBase
+internal sealed class Day10 : IPuzzle
 {
-    public Day10() : base(2022, 10) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 10, "Cathode-Ray Tube");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-
-        AssertInputLoaded();
-
-        var cycles = GetCycles();
+        var cycles = GetCycles(input);
         var clockCyclesToInspect = new List<int>() { 20, 60, 100, 140, 180, 220 };
         var signalStrength = cycles.Select((x, i) => new { Cycle = i + 1, Register = x })
             .Where(x => clockCyclesToInspect.Contains(x.Cycle))
             .Sum(x => x.Cycle * x.Register);
 
-        return signalStrength.ToString();
+        return Task.FromResult(signalStrength.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var cycles = GetCycles();
+        var cycles = GetCycles(input);
 
         var displayCol = 0;
         var displayRow = 0;
@@ -49,15 +47,15 @@ internal class Day10 : PuzzleBase
             }
         }
 
-        return "LOOK UP :)";
+        return Task.FromResult("LOOK UP :)");
     }
 
-    private List<int> GetCycles()
+    private List<int> GetCycles(ReadOnlySpan<string> input)
     {
         var x = 1;
-        var cycles = new List<int>(Input!.Length) { x };
+        var cycles = new List<int>(input.Length) { x };
 
-        foreach (var instruction in Input!)
+        foreach (var instruction in input)
         {
             if (instruction == "noop")
             {

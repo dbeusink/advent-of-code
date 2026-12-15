@@ -1,32 +1,33 @@
+using Beusink.AdventOfCode.Components;
+
+using Microsoft.Extensions.Options;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day14 : PuzzleBase
+internal sealed class Day14(IOptionsMonitor<ApplicationSettings> applicationSettingsMonitor) : IPuzzle
 {
-    public Day14() : base(2022, 14) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 14, "Regolith Reservoir");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var simulator = new SandSimulator(Input!, 500, false);
+        var simulator = new SandSimulator(input, 500, false);
         var units = simulator.Run();
 
-        if (GlobalSettings.EnableVisualizations)
+        if (applicationSettingsMonitor.CurrentValue.EnableVisualizations)
         {
             simulator.Plot();
         }
 
-        return units.ToString();
+        return Task.FromResult(units.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var simulator = new SandSimulator(Input!, 500, true);
+        var simulator = new SandSimulator(input, 500, true);
         var units = simulator.Run();
 
-        return units.ToString();
+        return Task.FromResult(units.ToString());
     }
 
     private class GridHelper

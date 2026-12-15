@@ -1,24 +1,25 @@
+using Beusink.AdventOfCode.Components;
+
 using System.Numerics;
 
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day9 : PuzzleBase
+internal sealed class Day9 : IPuzzle
 {
-    public Day9() : base(2022, 9) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 9, "Rope Bridge");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        return Solve(2).Last().Visited.Count.ToString();
+        return Task.FromResult(Solve(input, 2).Last().Visited.Count.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        return Solve(10).Last().Visited.Count.ToString();
+        return Task.FromResult(Solve(input, 10).Last().Visited.Count.ToString());
     }
 
-    private Knot[] Solve(int knotCount)
+    private Knot[] Solve(ReadOnlySpan<string> input, int knotCount)
     {
         var knots = new Knot[knotCount];
         for (int i = 0; i < knotCount; i++)
@@ -26,7 +27,7 @@ internal class Day9 : PuzzleBase
             knots[i] = new Knot();
         }
 
-        foreach (var line in Input!)
+        foreach (var line in input)
         {
             var direction = line[0];
             var steps = int.Parse(line[2..]);

@@ -1,14 +1,16 @@
+using Beusink.AdventOfCode.Components;
+
 namespace Beusink.AdventOfCode.Puzzles.Y23;
 
-internal class Day1 : PuzzleBase
+internal sealed class Day1 : IPuzzle
 {
-    public Day1() : base(2023, 1) { }
+    public PuzzleIdentifier Identifier
+        => new(2023, 1, "Trebuchet?!");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var sum = Input.Select(x => GetDigits(x)).Sum();
-        return sum.ToString();
+        var sum = input.Select(x => GetDigits(x)).Sum();
+        return Task.FromResult(sum.ToString());
 
         static int GetDigits(ReadOnlySpan<char> calibration)
         {
@@ -18,11 +20,10 @@ internal class Day1 : PuzzleBase
         }
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-        var sum = Input.Select(x => GetDigits(x)).Sum();
-        return sum.ToString();
+        var sum = input.Select(x => GetDigits(x)).Sum();
+        return Task.FromResult(sum.ToString());
 
         static int GetDigits(ReadOnlySpan<char> calibration)
         {

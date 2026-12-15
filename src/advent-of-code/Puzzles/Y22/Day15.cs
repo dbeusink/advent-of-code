@@ -1,28 +1,28 @@
+using Beusink.AdventOfCode.Components;
+
 using System.Text.RegularExpressions;
+
 namespace Beusink.AdventOfCode.Puzzles.Y22;
 
-internal class Day15 : PuzzleBase
+internal sealed class Day15 : IPuzzle
 {
-    public Day15() : base(2022, 15, longRunning: true) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 15, "Beacon Exclusion Zone");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var sensors = new SensorNetwork(Input!);
+        var sensors = new SensorNetwork(input);
         var result = sensors.GetNumberOfPositionsWithoutDistressBeacon(2000000);
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var sensors = new SensorNetwork(Input!);
+        var sensors = new SensorNetwork(input);
         var result = sensors.GetDistressBeaconTuningFrequency(4000000);
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 
     private class SensorNetwork

@@ -3,18 +3,41 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
+using System.Diagnostics;
 using System.Text;
 
 namespace Beusink.AdventOfCode.Components;
 
-internal sealed class PuzzleService(ILogger<PuzzleService> logger, IConfiguration configuration, IOptionsMonitor<ApplicationSettings> applicationSettingsMonitor, PuzzleCatalog puzzleCatalog) : BackgroundService
+internal sealed class PuzzleService(ILogger<PuzzleService> logger, IConfiguration configuration, IOptionsMonitor<ApplicationSettings> applicationSettingsMonitor, PuzzleCatalog puzzleCatalog, IHostApplicationLifetime hostApplicationLifetime) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        await RunSolver(stoppingToken);
+
+        if (applicationSettingsMonitor.CurrentValue.AutomaticallyShutdownApplication)
+        {
+            hostApplicationLifetime.StopApplication();
+        }
+    }
+
+    private async Task RunSolver(CancellationToken cancellationToken)
+    {
+        logger.LogInformation("Available puzzles:\r\n{Puzzles}", ListPuzzles(puzzleCatalog.Puzzles));
+
         int? year = int.TryParse(configuration["Year"], out int parsedYear) ? parsedYear : null;
         if (year is null)
         {
-            logger.LogInformation("No puzzle(s) specified; listing all puzzles:\r\n{Puzzles}", ListPuzzles(puzzleCatalog.Puzzles));
+            if (!applicationSettingsMonitor.CurrentValue.RunLastPuzzleWhenMissingArguments)
+            {
+                return;
+            }
+
+            var lastPuzzle = puzzleCatalog.GetLast();
+            if (lastPuzzle is not null)
+            {
+                logger.LogInformation("Solving last.");
+                await SolveAsync(lastPuzzle, cancellationToken);
+            }
             return;
         }
 
@@ -23,7 +46,7 @@ internal sealed class PuzzleService(ILogger<PuzzleService> logger, IConfiguratio
         {
             foreach (var puzzle in puzzleCatalog.GetPuzzlesByYear(year.Value))
             {
-                await SolveAsync(puzzle, stoppingToken);
+                await SolveAsync(puzzle, cancellationToken);
             }
 
             return;
@@ -31,7 +54,7 @@ internal sealed class PuzzleService(ILogger<PuzzleService> logger, IConfiguratio
 
         if (puzzleCatalog.TryGetPuzzleByYearAndDay(year.Value, day.Value, out IPuzzle? puzzleMatch))
         {
-            await SolveAsync(puzzleMatch, stoppingToken);
+            await SolveAsync(puzzleMatch, cancellationToken);
         }
     }
 
@@ -47,12 +70,32 @@ internal sealed class PuzzleService(ILogger<PuzzleService> logger, IConfiguratio
                 input.Length, puzzle.Identifier);
 
             logger.LogInformation("Solving part I...");
-            string result = await puzzle.SolvePartOne(input, cancellationToken);
-            logger.LogInformation("Result part I: {SolveResult}", result);
+            try
+            {
+                long t = Stopwatch.GetTimestamp();
+                string result = await puzzle.SolvePartOne(input, cancellationToken);
+                TimeSpan duration = Stopwatch.GetElapsedTime(t);
+                logger.LogInformation("Result part I ({Duration} ms): {SolveResult}",
+                    duration.TotalMilliseconds, result);
+            }
+            catch (NotImplementedException)
+            {
+                logger.LogWarning("Part I is not implemented yet!");
+            }
 
-            logger.LogInformation("Solving part I...");
-            string result2 = await puzzle.SolvePartTwo(input, cancellationToken);
-            logger.LogInformation("Result part II: {SolveResult}", result2);
+            logger.LogInformation("Solving part II...");
+            try
+            {
+                long t = Stopwatch.GetTimestamp();
+                string result2 = await puzzle.SolvePartTwo(input, cancellationToken);
+                TimeSpan duration = Stopwatch.GetElapsedTime(t);
+                logger.LogInformation("Result part II ({Duration} ms): {SolveResult}",
+                    duration.TotalMilliseconds, result2);
+            }
+            catch (NotImplementedException)
+            {
+                logger.LogWarning("Part II is not implemented yet!");
+            }
         }
         catch (TaskCanceledException)
         {
@@ -76,18 +119,18 @@ internal sealed class PuzzleService(ILogger<PuzzleService> logger, IConfiguratio
         StringBuilder sb = new();
         sb.AppendLine("Puzzles/");
 
-        List<IGrouping<int, IPuzzle>> groupedPuzzles = [..puzzles.GroupBy(x => x.Identifier.Year)];
+        List<IGrouping<int, IPuzzle>> groupedPuzzles = [..puzzles.GroupBy(x => x.Identifier.Year).OrderBy(x => x.Key)];
         foreach (IGrouping<int, IPuzzle> puzzlesByYear in groupedPuzzles)
         {
             bool isLastYear = groupedPuzzles.IndexOf(puzzlesByYear) == (groupedPuzzles.Count - 1);
 
             sb.AppendLine($"{(isLastYear ? '└' : '├')}── Year {puzzlesByYear.Key}/");
 
-            List<IPuzzle> puzzlesForThisYear = [..puzzlesByYear];
-            foreach (var puzzle in puzzlesByYear)
+            List<IPuzzle> puzzlesForThisYear = [..puzzlesByYear.OrderBy(x => x.Identifier.Day)];
+            foreach (var puzzle in puzzlesForThisYear)
             {
                 bool isLastPuzzle = puzzlesForThisYear.IndexOf(puzzle) == (puzzlesForThisYear.Count - 1);
-                sb.AppendLine($"{(isLastYear ? ' ' : '│')}   {(isLastPuzzle ? '└' : '├')} Day {puzzle.Identifier.Day}: {puzzle.Identifier.Title}");
+                sb.AppendLine($"{(isLastYear ? ' ' : '│')}   {(isLastPuzzle ? '└' : '├')} Day {puzzle.Identifier.Day:00}: {puzzle.Identifier.Title}");
             }
         }
 

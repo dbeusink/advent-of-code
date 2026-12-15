@@ -1,3 +1,5 @@
+using Beusink.AdventOfCode.Components;
+
 using System.Text.Json.Nodes;
 
 namespace Beusink.AdventOfCode.Puzzles.Y22;
@@ -5,43 +7,40 @@ namespace Beusink.AdventOfCode.Puzzles.Y22;
 // This was by far the hardest one so far. Part 1 was very easy because I immediately took the JsonNode parsing approach.
 // Part 2 on the on the other side... yeez, it took me way to long to figure that one out due to a little bug in the code :(
 //
-internal class Day13 : PuzzleBase
+internal sealed class Day13 : IPuzzle
 {
-    public Day13() : base(2022, 13) { }
+    public PuzzleIdentifier Identifier
+        => new(2022, 13, "Distress Signal");
 
-    public override string SolvePart1()
+    public Task<string> SolvePartOne(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
-        var result = GetPackets()
+        var result = GetPackets(input)
             .Chunk(2) // Get the packets in pairs
             .Select((packets, index) => packets[0].CompareTo(packets[1]) < 0 ? index + 1 : 0) // Compare returns -1 when a packet is in the right order
             .Sum();
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 
-    public override string SolvePart2()
+    public Task<string> SolvePartTwo(string[] input, CancellationToken cancellationToken)
     {
-        AssertInputLoaded();
-
         var dividerPackets = new Packet[] { new Packet("[[2]]"), new Packet("[[6]]") };
 
         // Jup overkill, but I hate fixed input. When the Elves will update the distress protocol
         // we will be ready for some more divider packets ;)
         //
-        var result = GetPackets()
+        var result = GetPackets(input)
             .Concat(dividerPackets)
             .OrderBy(x => x)
             .Select((p, i) => new { Index = i + 1, Packet = p })
             .IntersectBy(dividerPackets, x => x.Packet)
             .Aggregate(1, (aggregation, x) => x.Index * aggregation);
 
-        return result.ToString();
+        return Task.FromResult(result.ToString());
     }
 
-    private IEnumerable<Packet> GetPackets()
-        => Input!.Where(x => x.StartsWith('[')).Select(x => new Packet(x));
+    private IEnumerable<Packet> GetPackets(string[] input)
+        => input.Where(x => x.StartsWith('[')).Select(x => new Packet(x));
 
     private class Packet : IComparable<Packet>
     {

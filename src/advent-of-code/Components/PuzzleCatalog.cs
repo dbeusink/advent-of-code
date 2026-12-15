@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Cryptography;
 
 namespace Beusink.AdventOfCode.Components;
 
@@ -16,5 +17,14 @@ internal class PuzzleCatalog(IEnumerable<IPuzzle> puzzles)
     public IEnumerable<IPuzzle> GetPuzzlesByYear(int year)
     {
         return Puzzles.Where(x => x.Identifier.Year == year).OrderBy(x => x.Identifier.Day);
+    }
+
+    public IPuzzle? GetLast()
+    {
+        return Puzzles
+            .OrderByDescending(x => x.Identifier.Year)
+            .ThenByDescending(x => x.Identifier.Day)
+            .FirstOrDefault()
+            ;
     }
 }
