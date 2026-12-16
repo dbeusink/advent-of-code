@@ -1,9 +1,6 @@
 ﻿using Beusink.AdventOfCode.Components;
 
-using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
 
 namespace Beusink.AdventOfCode.Puzzles.Y26;
 
@@ -72,9 +69,9 @@ internal class MapModel(string[] mapInput)
     public int CalculateAllSquires()
     {
         int squires = 0;
-        foreach(var a in _trees.Keys)
+        foreach (var a in _trees.Keys)
         {
-            foreach(var b in _trees.Keys)
+            foreach (var b in _trees.Keys)
             {
                 Vector2 side = b - a;
                 if (side.X <= 0 || side.Y < 0)
@@ -113,7 +110,7 @@ internal class MapModel(string[] mapInput)
 
         int squires = 0;
         TreeModel? cursorRight = tree.Right;
-        while(cursorRight is not null)
+        while (cursorRight is not null)
         {
             TreeModel? cursorDown = tree.Down;
             while (cursorDown is not null)
@@ -165,7 +162,7 @@ internal class MapModel(string[] mapInput)
 
     private Vector2? FindRight(Vector2 position)
     {
-        for(int x=(int)position.X+1; x < mapInput[(int)position.Y].Length; x++)
+        for (int x = (int)position.X + 1; x < mapInput[(int)position.Y].Length; x++)
         {
             if (mapInput[(int)position.Y][x] == '#')
             {
@@ -178,7 +175,7 @@ internal class MapModel(string[] mapInput)
 
     private Vector2? FindDown(Vector2 position)
     {
-        for (int y = (int)position.Y+1; y < mapInput.Length; y++)
+        for (int y = (int)position.Y + 1; y < mapInput.Length; y++)
         {
             if (mapInput[y][(int)position.X] == '#')
             {
