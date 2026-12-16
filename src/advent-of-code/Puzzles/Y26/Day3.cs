@@ -1,6 +1,9 @@
 ﻿using Beusink.AdventOfCode.Components;
 
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Beusink.AdventOfCode.Puzzles.Y26;
 
@@ -65,16 +68,31 @@ internal class MapModel(string[] mapInput)
         return _trees.Values.Sum(x => x.MemberOfSquireCount);
     }
 
-    // Part 2
+    // Part 2: With Vector2 help from ChatGPT :(
     public int CalculateAllSquires()
     {
-        // First the grid-aligned ones...
-        CalculateGridAlignedSquires();
+        int squires = 0;
+        foreach(var a in _trees.Keys)
+        {
+            foreach(var b in _trees.Keys)
+            {
+                Vector2 side = b - a;
+                if (side.X <= 0 || side.Y < 0)
+                {
+                    continue;
+                }
 
-        // Now the rotated ones...
-        // TODO
+                Vector2 perpendicular = new(-side.Y, side.X);
+                Vector2 c = a + perpendicular;
+                Vector2 d = b + perpendicular;
+                if (_trees.ContainsKey(c) && _trees.ContainsKey(d))
+                {
+                    squires++;
+                }
+            }
+        }
 
-        return _trees.Values.Sum(x => x.MemberOfSquireCount);
+        return squires;
     }
 
     private static void MapSquireMemberships(TreeModel tree)
@@ -171,7 +189,7 @@ internal class MapModel(string[] mapInput)
         return null;
     }
 
-    public sealed record TreeModel(Vector2 Position)
+    private sealed record TreeModel(Vector2 Position)
     {
         public int MemberOfSquireCount { get; set; } = 0;
 
@@ -192,6 +210,19 @@ internal class MapModel(string[] mapInput)
         public float GetDistance(TreeModel tree)
         {
             return Vector2.Distance(Position, tree.Position);
+        }
+    }
+
+    private readonly record struct Squire(Vector2 A, Vector2 B, Vector2 C, Vector2 D)
+    {
+        public Vector2[] SquireVertices { get; } = [A, B, C, D];
+
+        public readonly bool IsSameSquire(Squire other)
+            => !SquireVertices.Except(other.SquireVertices).Any();
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
         }
     }
 }
